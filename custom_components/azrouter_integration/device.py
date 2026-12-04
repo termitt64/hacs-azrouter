@@ -20,6 +20,15 @@ from .data_value_accessor import DataValueAccessor
 _DEVICE_TYPE_REGISTRY: dict[str, type] = {}
 
 
+def _as_str(value: Any) -> str | None:
+    """
+    Convert a device registry field to str (or None).
+
+    HA 2026.12+ rejects non-string values (e.g. int hw_version) in DeviceInfo.
+    """
+    return None if value is None else str(value)
+
+
 def register_device_type(device_type: str) -> Callable[[type], type]:
     """Register a device class for a given deviceType string - Decorator."""
 
@@ -62,7 +71,7 @@ class AZRouter(AZDeviceBase):
             model="Router SMART",
             serial_number=serial,
             sw_version=sw,
-            hw_version=d["hw"],
+            hw_version=_as_str(d.get("hw")),
         )
 
 
@@ -89,8 +98,8 @@ class AZCharger(AZDeviceBase):
             name=c["name"],
             manufacturer="A-Z Traders",
             model="AZ Charger",
-            sw_version=c["fw"],
-            hw_version=str(c["hw"]),
+            sw_version=_as_str(c.get("fw")),
+            hw_version=_as_str(c.get("hw")),
             via_device=(DOMAIN, self._router_mac),
         )
 
