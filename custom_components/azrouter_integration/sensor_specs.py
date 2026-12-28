@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING
 
+from .const import LOGGER
+
 if TYPE_CHECKING:
     from typing import Any
 
@@ -36,12 +38,23 @@ class EnumValueInterpreter[EnumT: Enum](RawValueInterpreter):
     def __init__(self, enum_class: type[EnumT]) -> None:
         """Store the enum class used for interpretation."""
         self._enum_class = enum_class
+        self._reported: set[str] = set()
 
     def interpret(self, raw: Any) -> str | None:
-        """Return the enum member name for the given int value, or None if unknown."""
+        """
+        Return the enum member name for the given int value, or None if unknown.
+
+        Each unknown value is logged once. A missing value (None) is not logged.
+        """
+        if raw is None:
+            return None
         try:
             return self._enum_class(raw).name
         except (ValueError, TypeError):
+            value = repr(raw)
+            if value not in self._reported:
+                self._reported.add(value)
+                LOGGER.warning("Unknown %s value %s", self._enum_class.__name__, value)
             return None
 
 

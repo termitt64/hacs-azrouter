@@ -29,7 +29,7 @@ from homeassistant.const import (
 from .api_request_composer import ApiRequestComposer, BoolToNumConverter
 from .data_value_accessor import DataValueAccessor
 from .device import AZCharger, AZDeviceBase, AZDeviceFactory, AZRouter
-from .enums import ChargeStatus, DeviceBoostMode
+from .enums import ChargeStatus, DeviceBoostSource
 from .sensor_specs import (
     BinarySensorSpec,
     EnumSensorSpec,
@@ -320,11 +320,11 @@ class _ChargerDescriptions(_DeviceDescriptionProvider):
                     name="Boost Source",
                     icon="mdi:rocket-launch-outline",
                     device_class=SensorDeviceClass.ENUM,
-                    options=[e.name for e in DeviceBoostMode],
+                    options=[e.name for e in DeviceBoostSource],
                 ),
                 path=f"devices.{i}.charge.boostSource",
                 device_info=self._di,
-                value_interpreter=EnumValueInterpreter(DeviceBoostMode),
+                value_interpreter=EnumValueInterpreter(DeviceBoostSource),
             ),
             EnumSensorSpec(
                 description=SensorEntityDescription(

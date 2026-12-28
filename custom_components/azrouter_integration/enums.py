@@ -38,6 +38,20 @@ class DeviceBoostMode(Enum):
     WindowAndHdo = 3
 
 
+class DeviceBoostSource(Enum):
+    """Codes for what started the device boost."""
+
+    NoSource = 0
+    Solar = 1
+    Master = 2
+    Manual = 3
+    Hdo = 4
+    Window = 5
+    WindowAndHdo = 6
+    Local = 7
+    Cloud = 8
+
+
 class HdoStatus(Enum):
     """HDO status codes."""
 

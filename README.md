@@ -80,7 +80,7 @@ Platform | Entity | Description
 -- | -- | --
 `sensor` | Charging Power | Total charging power in W
 `sensor` | WiFi Signal | Charger WiFi signal strength in dBm
-`sensor` | Boost Source | Active boost source — one of `Manual`, `Hdo`, `Window`, `WindowAndHdo`
+`sensor` | Boost Source | Active boost source — one of `NoSource`, `Solar`, `Master`, `Manual`, `Hdo`, `Window`, `WindowAndHdo`, `Local`, `Cloud`
 `sensor` | Charge Status | Charger state — one of `Disconnected`, `Waiting`, `Charging`, `Overheated`, `Error`, `Unavailable`
 `sensor` | Temperature | Charger temperature in °C
 `sensor` | Current L1 / L2 / L3 | Per-phase charging current in A
