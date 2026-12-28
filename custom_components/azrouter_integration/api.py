@@ -3,12 +3,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import socket
 from typing import Any, Final, Protocol, runtime_checkable
 from urllib.parse import urljoin
 
 import aiohttp
-import async_timeout
 
 from .const import LOGGER
 
@@ -155,7 +155,7 @@ class AZRouterIntegrationApiClient:
         Retries once on ServerDisconnectedError before giving up.
         """
         try:
-            async with async_timeout.timeout(10):
+            async with asyncio.timeout(10):
                 try:
                     response = await self._session.request(
                         method=method,
