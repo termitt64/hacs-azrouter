@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import socket
 from typing import Any, Final, Protocol, runtime_checkable
 from urllib.parse import urljoin
@@ -11,6 +12,7 @@ from urllib.parse import urljoin
 import aiohttp
 
 from .const import LOGGER
+from .redact import redact_body, redact_data, redact_url
 
 API_URL: Final = "/api/v1/"
 
@@ -154,6 +156,7 @@ class AZRouterIntegrationApiClient:
 
         Retries once on ServerDisconnectedError before giving up.
         """
+        safe_url = redact_url(url)
         try:
             async with asyncio.timeout(10):
                 try:
@@ -172,29 +175,33 @@ class AZRouterIntegrationApiClient:
                         headers=headers,
                         json=data,
                     )
-                LOGGER.debug("%s %s payload=%s", method.upper(), url, data)
-                _verify_response_or_raise(response)
                 LOGGER.debug(
-                    "%s %s -> %s body=%s",
-                    method.upper(),
-                    url,
-                    response.status,
-                    await response.text(),
+                    "%s %s payload=%s", method.upper(), safe_url, redact_data(data)
                 )
+                _verify_response_or_raise(response)
+                body = await response.text()
+                if LOGGER.isEnabledFor(logging.DEBUG):
+                    LOGGER.debug(
+                        "%s %s -> %s body=%s",
+                        method.upper(),
+                        safe_url,
+                        response.status,
+                        redact_body(body, response.content_type),
+                    )
                 return response
 
         except TimeoutError as exception:
-            msg = f"Timeout error fetching {method.upper()} {url} - {exception}"
+            msg = f"Timeout error fetching {method.upper()} {safe_url} - {exception}"
             raise AZRouterIntegrationApiClientCommunicationError(
                 msg,
             ) from exception
         except (aiohttp.ClientError, socket.gaierror) as exception:
-            msg = f"Error fetching {method.upper()} {url} - {exception}"
+            msg = f"Error fetching {method.upper()} {safe_url} - {exception}"
             raise AZRouterIntegrationApiClientCommunicationError(
                 msg,
             ) from exception
         except Exception as exception:  # pylint: disable=broad-except
-            msg = f"Unexpected error fetching {method.upper()} {url} - {exception}"
+            msg = f"Unexpected error fetching {method.upper()} {safe_url} - {exception}"
             raise AZRouterIntegrationApiClientError(
                 msg,
             ) from exception

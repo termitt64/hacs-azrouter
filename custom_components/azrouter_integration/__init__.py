@@ -51,7 +51,7 @@ async def async_setup_entry(
         password=entry.data[CONF_PASSWORD],
         session=async_get_clientsession(hass),
     )
-    coordinator = AZRouterDataUpdateCoordinator(hass=hass, client=client)
+    coordinator = AZRouterDataUpdateCoordinator(hass=hass, entry=entry, client=client)
     entry.runtime_data = AZRouterIntegrationData(
         client=client,
         integration=async_get_loaded_integration(hass, entry.domain),
@@ -87,5 +87,4 @@ async def async_reload_entry(
     entry: AZRouterIntegrationConfigEntry,
 ) -> None:
     """Reload config entry."""
-    await async_unload_entry(hass, entry)
-    await async_setup_entry(hass, entry)
+    await hass.config_entries.async_reload(entry.entry_id)

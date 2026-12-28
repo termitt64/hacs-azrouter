@@ -85,12 +85,14 @@ class AZRouterDataUpdateCoordinator(DataUpdateCoordinator):
     def __init__(
         self,
         hass: HomeAssistant,
+        entry: AZRouterIntegrationConfigEntry,
         client: AZRouterApiClientProtocol,
     ) -> None:
         """Initialize the coordinator with a 1-second polling interval."""
         super().__init__(
             hass=hass,
             logger=LOGGER,
+            config_entry=entry,
             name=DOMAIN,
             update_interval=timedelta(seconds=1),
         )
